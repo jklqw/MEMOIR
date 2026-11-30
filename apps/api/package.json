@@ -46,7 +46,7 @@
     "@nestjs/testing": "^11.2.11",
     "@types/cookie-parser": "^1.4.8",
     "@types/express": "^5.0.0",
-    "@types/node": "^22.13.4",
+    "@types/node": "^26.6.11",
     "@types/nodemailer": "^6.4.17",
     "@types/pg": "^8.11.11",
     "@types/qrcode": "^1.5.6",
