@@ -146,7 +146,7 @@ export const offlineCacheService = {
       retryCount: 0,
       error: null,
     };
-    return (await db.add('offline_sync_queue', item as any)) as unknown as number;
+    return db.add('offline_sync_queue', item);
   },
 
   /**
@@ -173,7 +173,7 @@ export const offlineCacheService = {
    */
   async updateQueueItem(item: SyncQueueItem): Promise<void> {
     const db = await getDb();
-    await db.put('offline_sync_queue', item as any);
+    await db.put('offline_sync_queue', item);
   },
 
   /**

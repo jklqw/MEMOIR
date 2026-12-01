@@ -3,6 +3,10 @@ import { ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import type {
+  VerifiedAuthenticationResponse,
+  VerifiedRegistrationResponse,
+} from '@simplewebauthn/server';
 import { AppModule } from '../src/app.module.js';
 import { AllExceptionsFilter } from '../src/common/filters/all-exceptions.filter.js';
 import { CsrfGuard } from '../src/common/guards/csrf.guard.js';
@@ -185,7 +189,7 @@ describe('WebAuthn Passkeys (FIDO2) Authentication & Zero-Knowledge Vault Bounda
       // Mock verifyRegistrationResponse to return verified: false
       vi.spyOn(webauthnService, 'verifyRegistrationResponse').mockResolvedValueOnce({
         verified: false,
-      } as any);
+      } satisfies VerifiedRegistrationResponse);
 
       const res = await request(app.getHttpServer())
         .post('/api/v1/auth/passkeys/register/verify')
@@ -236,7 +240,7 @@ describe('WebAuthn Passkeys (FIDO2) Authentication & Zero-Knowledge Vault Bounda
           aaguid: '00000000-0000-0000-0000-000000000000',
           attestationObject: new Uint8Array(),
         },
-      } as any);
+      } satisfies VerifiedRegistrationResponse);
 
       const verifyRes = await request(app.getHttpServer())
         .post('/api/v1/auth/passkeys/register/verify')
@@ -358,7 +362,7 @@ describe('WebAuthn Passkeys (FIDO2) Authentication & Zero-Knowledge Vault Bounda
       // Mock verifyAuthenticationResponse to fail
       vi.spyOn(webauthnService, 'verifyAuthenticationResponse').mockResolvedValueOnce({
         verified: false,
-      } as any);
+      } satisfies VerifiedAuthenticationResponse);
 
       const res = await request(app.getHttpServer())
         .post('/api/v1/auth/passkeys/login/verify')
@@ -417,7 +421,7 @@ describe('WebAuthn Passkeys (FIDO2) Authentication & Zero-Knowledge Vault Bounda
           origin: 'http://localhost:5173',
           rpID: 'localhost',
         },
-      } as any);
+      } satisfies VerifiedAuthenticationResponse);
 
       const res = await request(app.getHttpServer())
         .post('/api/v1/auth/passkeys/login/verify')
@@ -591,7 +595,7 @@ describe('WebAuthn Passkeys (FIDO2) Authentication & Zero-Knowledge Vault Bounda
           origin: 'http://localhost:5173',
           rpID: 'localhost',
         },
-      } as any);
+      } satisfies VerifiedAuthenticationResponse);
 
       // 2. Perform passkey authentication
       const passkeyAuthRes = await request(app.getHttpServer())
@@ -631,9 +635,11 @@ describe('WebAuthn Passkeys (FIDO2) Authentication & Zero-Knowledge Vault Bounda
       expect(vaultAfterPasskeyLogin.updatedAt.getTime()).toBe(initialVault.updatedAt.getTime());
 
       // 4. Assert that passkey response body returns zero vault secrets
-      expect((passkeyAuthRes.body as any).wrappedDek).toBeUndefined();
-      expect((passkeyAuthRes.body as any).vault).toBeUndefined();
-      expect((passkeyAuthRes.body.data as any).wrappedDek).toBeUndefined();
+      const passkeyAuthBody = passkeyAuthRes.body as Record<string, unknown>;
+      const passkeyAuthData = passkeyAuthBody.data as Record<string, unknown> | undefined;
+      expect(passkeyAuthBody.wrappedDek).toBeUndefined();
+      expect(passkeyAuthBody.vault).toBeUndefined();
+      expect(passkeyAuthData?.wrappedDek).toBeUndefined();
     });
   });
 });

@@ -200,7 +200,7 @@ describe('Encrypted-Only IndexedDB Cache & Resilient Offline Sync Queue', () => 
       id: 'mem-uuid-delete',
     });
 
-    const result = await offlineSyncService.flushQueue(mockApi as any);
+    const result = await offlineSyncService.flushQueue(mockApi);
     expect(result.processed).toBe(3);
     expect(result.failed).toBe(0);
 
@@ -232,7 +232,7 @@ describe('Encrypted-Only IndexedDB Cache & Resilient Offline Sync Queue', () => 
     await offlineCacheService.enqueueAction('DELETE', 'already-deleted-on-server');
 
     const notFoundError = new Error('Not found');
-    (notFoundError as any).status = 404;
+    Object.assign(notFoundError, { status: 404 });
 
     const mockApi = {
       post: vi.fn(),
@@ -241,7 +241,7 @@ describe('Encrypted-Only IndexedDB Cache & Resilient Offline Sync Queue', () => 
       delete: vi.fn().mockRejectedValue(notFoundError),
     };
 
-    const result = await offlineSyncService.flushQueue(mockApi as any);
+    const result = await offlineSyncService.flushQueue(mockApi);
     expect(result.processed).toBe(1);
     expect(result.failed).toBe(0);
     expect(await offlineCacheService.getPendingCount()).toBe(0);
@@ -266,7 +266,7 @@ describe('Encrypted-Only IndexedDB Cache & Resilient Offline Sync Queue', () => 
       delete: vi.fn(),
     };
 
-    const result = await offlineSyncService.flushQueue(mockApi as any);
+    const result = await offlineSyncService.flushQueue(mockApi);
     expect(result.processed).toBe(0);
     expect(result.failed).toBe(1);
 
