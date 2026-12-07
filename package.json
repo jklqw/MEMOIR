@@ -18,11 +18,11 @@
     "security:check": "pnpm lint && pnpm security:scan && pnpm test:security"
   },
   "devDependencies": {
-    "@eslint/js": "^9.20.0",
-    "eslint": "^9.20.0",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
     "globals": "^15.15.0",
-    "prettier": "^3.5.0",
+    "prettier": "^3.10.2",
     "typescript": "^5.7.3",
-    "typescript-eslint": "^8.24.0"
+    "typescript-eslint": "^8.74.0"
   }
 }
